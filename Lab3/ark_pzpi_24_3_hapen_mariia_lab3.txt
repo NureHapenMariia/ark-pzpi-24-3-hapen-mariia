@@ -1,0 +1,645 @@
+﻿Мiнiстерство освiти i науки України
+Харкiвський нацiональний унiверситет радiоелектронiки
+ 
+ 
+Кафедра ПІ
+ 
+ 
+
+
+ 
+Звiт
+лабораторної роботи №3
+з дисципліни «Аналіз та рефакторинг коду» 
+на тему: «Програмна система для моніторингу умов догляду за шкірою» 
+ 
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+Виконала: 
+	Перевірив: 
+	ст. гр. ПЗПІ-24-3
+	ст. викладач кафедри
+	Гапен М. І. 
+	Сокорчук І. П.
+	
+
+  
+
+
+Харків 2026
+РЕФЕРАТ
+
+
+Звіт: 18 с., 4 рис., 5 табл., 7 джерел.
+
+
+БІЗНЕС-ЛОГІКА, АДМІНІСТРУВАННЯ, JWT, РОЛІ, ЖУРНАЛ АКТИВНОСТІ, СИСТЕМНІ ПАРАМЕТРИ, FASTAPI, POSTGRESQL, UML, ДІАГРАМА ДІЯЛЬНОСТІ, ДІАГРАМА ВЗАЄМОДІЇ.
+
+
+Об'єкт розроблення: серверна частина програмної системи Lada для моніторингу умов догляду за шкірою та впливу довкілля.
+
+
+Мета роботи: розробити бізнес логіку та функції адміністрування серверної частини, побудувати UML-діаграми діяльності та взаємодії, перевірити роботу реалізованих компонентів.
+
+
+Методи: проєктування алгоритмів, UML-моделювання, програмна реалізація мовою Python із фреймворком FastAPI, тестування вручну через Swagger UI та автоматичними тестами pytest.
+
+
+Результати: реалізовано автентифікацію за JWT і рольове розмежування доступу, розсилання нагадувань, аналітику впливу вологості на стан шкіри, налаштовувані системні параметри, керування користувачами та ролями, журнал активності й моніторинг; побудовано діаграми діяльності та взаємодії; виконано тестування.
+
+
+Сфера застосування: серверні частини wellness-трекерів та IoT-систем моніторингу.
+
+
+ЗМІСТ
+ВСТУП        4
+1 ІНЖЕНЕРНІ РІШЕННЯ        5
+1.1 Архітектурні рішення        5
+1.2 Вибір технологій та інструментів        6
+2 БІЗНЕС-ЛОГІКА СЕРВЕРНОЇ ЧАСТИНИ        6
+2.1 Алгоритми бізнес-логіки        6
+2.2 Діаграма діяльності прийому вимірювань        7
+2.3 Програмна реалізація        8
+3 ФУНКЦІЇ АДМІНІСТРУВАННЯ        10
+3.1 Проєктування функцій адміністрування        10
+3.2 Діаграма діяльності адміністрування        12
+3.3 Програмна реалізація        13
+4 ДІАГРАМА ВЗАЄМОДІЇ        16
+5 ТЕСТУВАННЯ        17
+ВИСНОВКИ        19
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ВСТУП
+
+
+Бізнес логіка визначає, як система обробляє дані й запити клієнтів відповідно до правил предметної області, а функції адміністрування дозволяють керувати користувачами, правами доступу та параметрами системи без зміни програмного коду. Для системи Lada це особливо важливо: вимірювання від IoT-клієнта мають проходити перевірку за правилами, нагадування мають надсилатися вчасно й без повторів, а доступ до персональних даних має бути розмежований.
+
+
+Мета роботи: розробити бізнес логіку та функції адміністрування серверної частини системи Lada, побудувати UML-діаграми діяльності та взаємодії, перевірити роботу реалізованих компонентів.
+
+
+Завдання роботи: спроєктувати алгоритми бізнес логіки; розробити функції адміністрування (керування користувачами та ролями, системні параметри, журнал активності, моніторинг); реалізувати їх програмно; побудувати діаграми діяльності та взаємодії; виконати тестування та записати відеодемонстрацію.
+
+
+Матеріали роботи розміщено в репозиторії GitHub: [посилання]. Відеозапис демонстрації: [посилання на YouTube]. Звіт оформлено відповідно до ДСТУ 3008:2015.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+1 ІНЖЕНЕРНІ РІШЕННЯ
+
+
+1.1 Архітектурні рішення
+
+
+Серверну частину побудовано на базі лабораторної роботи №2 і розширено новими модулями. Архітектура шарувальна: роутери (пакет routers) приймають запити й повертають відповіді, схеми Pydantic валідують вхідні дані, модуль залежностей (deps.py) виконує автентифікацію та перевірку ролей, модуль сервісів (services.py) містить спільну бізнес-логіку (читання системних параметрів, журналювання), а доступ до PostgreSQL здійснюється через SQLAlchemy з параметризованими запитами.
+
+
+Ключові рішення наведено в таблиці 1.1.
+
+
+Таблиця 1.1 — Інженерні рішення
+Рішення
+	Обґрунтування
+	Автентифікація користувачів за JWT (термін дії 8 годин)
+	Без збереження сесій на сервері, зручно для мобільного й вебклієнтів
+	Ролі user і admin, перевірка через залежність require_admin
+	Принцип найменших привілеїв: адміністративні ендпоінти недоступні звичайним користувачам (403)
+	Блокування облікових записів (поле is_active)
+	Адміністратор відкликає доступ без видалення даних
+	Системні параметри в таблиці system_setting
+	Правила (межі температури, розмір пакета, поріг вологості, вікно нагадувань) змінюються без правки коду
+	Журнал активності activity_log
+	Прозорість: усі зміни та ключові події фіксуються; записи лишаються після видалення користувача (ON DELETE SET NULL)
+	Захист від небезпечних самодій адміністратора
+	Заборона змінювати власну роль, блокувати чи видаляти власний обліковий запис
+	Розсилання нагадувань із перевіркою повтору
+	Нагадування не надсилається двічі за добу
+	Аналітика як набір правил, не медичні висновки
+	Відповідь завжди містить позначку «не медична рекомендація»
+	
+
+1.2 Вибір технологій та інструментів
+Мова Python і фреймворк FastAPI обрано через невелику кількість коду, автоматичну валідацію запитів і вбудовану документацію Swagger UI, яка використовується для тестування. Для автентифікації застосовано бібліотеку PyJWT. База даних PostgreSQL (її схему описано в лабораторній роботі №2) доповнена таблицями system_setting і activity_log та полем is_active. Тестування виконується за допомогою pytest і TestClient. Контроль версій: Git і GitHub; середовище розроблення: Visual Studio Code; діаграми побудовано в PlantUML.
+
+
+2 БІЗНЕС-ЛОГІКА СЕРВЕРНОЇ ЧАСТИНИ
+
+
+2.1 Алгоритми бізнес-логіки
+
+
+Реалізовано чотири групи алгоритмів.
+
+
+1) Автентифікація. Користувач надсилає email і пароль; сервер порівнює хеш пароля, перевіряє, що обліковий запис не заблоковано, і видає JWT із ідентифікатором і роллю. Невдалі спроби входу записуються в журнал.
+
+
+2) Прийом вимірювань із налаштовуваними правилами. Пристрій передає пакет із API-ключем. Сервер перевіряє ключ і активність сесії, зчитує системні параметри (max_batch_size, temp_min, temp_max), відхиляє завеликий пакет (413), для кожного вимірювання перевіряє діапазони, відсікає дублі за ключем (сесія, час) і записує підсумок у журнал.
+
+
+3) Нагадування. Користувач створює правило (назва, час, дні тижня). Адміністратор (або планувальник) запускає розсилання: вибираються активні правила поточного дня тижня, час яких потрапляє у вікно reminder_window_minutes і за які сьогодні ще не було сповіщення. Доставку через FCM імітовано записом у таблицю notification.
+
+
+4) Аналітика. Для користувача порівнюється середня оцінка шкіри в дні з низькою вологістю (нижче порога humidity_low_threshold) та в інші дні. Якщо в дні з низькою вологістю оцінка нижча щонайменше на 0,5 бала, система радить розглянути зволоження повітря; за браку даних повідомляє про це.
+
+
+2.2 Діаграма діяльності прийому вимірювань
+  
+
+Рисунок 2.1 — Діаграма діяльності прийому вимірювань 
+
+
+2.3 Програмна реалізація
+
+
+Прийом вимірювань, нагадування й аналітика реалізовані в модулях measurements.py і business.py. Фрагменти коду наведено в лістингах 2.1-2.3.
+
+
+ЛІСТИНГ 2.1 фрагмент measurements.py: читання параметрів, перевірка розміру пакета й діапазонів:
+ max_batch = int(get_setting(db, "max_batch_size", 100))
+    if len(batch.items) > max_batch:
+        raise HTTPException(413, f"Пакет завеликий: максимум {max_batch} вимірювань")
+    t_min = get_setting(db, "temp_min", -40)
+    t_max = get_setting(db, "temp_max", 85)
+
+
+    saved, duplicates, rejected = 0, 0, 0
+    for m in batch.items:
+        if not (t_min <= m.temperature_c <= t_max and 0 <= m.humidity_pct <= 100
+                and m.illuminance_lux >= 0):
+            rejected += 1
+            continue
+
+
+ЛІСТИНГ 2.2 dispatch_reminders із business.py:
+def dispatch_reminders(admin: dict = Depends(require_admin), db: Session = Depends(get_db)):
+    """Розсилання нагадувань (доставку через FCM імітуємо записом у notification)."""
+    window = int(get_setting(db, "reminder_window_minutes", 10))
+    due = db.execute(text("""
+        SELECT r.reminder_id, r.title FROM reminder r
+        JOIN reminder_day rd ON rd.reminder_id = r.reminder_id
+        WHERE r.is_active
+          AND rd.weekday = extract(isodow FROM now())::int
+          AND r.remind_time <= localtime
+          AND r.remind_time >= localtime - make_interval(mins => :m)
+          AND NOT EXISTS (SELECT 1 FROM notification n
+                          WHERE n.reminder_id = r.reminder_id AND n.sent_at::date = current_date)
+    """), {"m": window}).mappings().all()
+    for r in due:
+        db.execute(text("INSERT INTO notification (reminder_id, status) VALUES (:r, 'sent')"),
+                   {"r": r["reminder_id"]})
+    log_action(db, admin["user_id"], "reminders_dispatched", f"sent={len(due)}")
+    db.commit()
+    return {"sent": len(due), "reminders": [r["title"] for r in due]}
+
+
+[ЛІСТИНГ 2.3] insights із business.py. 
+def insights(user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Порівнює середню оцінку шкіри в дні з низькою та нормальною вологістю."""
+    low = get_setting(db, "humidity_low_threshold", 35)
+    rows = db.execute(text("""
+        SELECT o.observed_at::date AS day, avg(o.skin_rating) AS rating, a.avg_humidity_pct AS humidity
+        FROM observation o
+        JOIN device d ON d.user_id = o.user_id
+        JOIN daily_aggregate a ON a.device_id = d.device_id AND a.day = o.observed_at::date
+        WHERE o.user_id=:u GROUP BY o.observed_at::date, a.avg_humidity_pct ORDER BY day
+    """), {"u": str(user["user_id"])}).mappings().all()
+
+
+    dry = [float(r["rating"]) for r in rows if float(r["humidity"]) < low]
+    normal = [float(r["rating"]) for r in rows if float(r["humidity"]) >= low]
+    messages = []
+    if not dry or not normal:
+        messages.append("Недостатньо даних: потрібні спостереження в дні з низькою "
+                        "та нормальною вологістю.")
+    else:
+        d, n = sum(dry) / len(dry), sum(normal) / len(normal)
+        if d <= n - 0.5:
+            messages.append(f"У дні з вологістю нижче {low:.0f}% оцінка шкіри нижча "
+                            f"({d:.1f} проти {n:.1f}). Варто розглянути зволоження повітря.")
+        else:
+            messages.append("Помітного впливу низької вологості на оцінку шкіри не виявлено.")
+    messages.append("Це не медична рекомендація.")
+    return {"days_analyzed": len(rows), "dry_days": len(dry),
+            "normal_days": len(normal), "messages": messages}
+
+
+Таблиця 2.1 — Ендпоінти бізнес-логіки
+Метод
+	Шлях
+	Призначення
+	Доступ
+	POST
+	/auth/login
+	Вхід, видача JWT
+	всі
+	POST
+	/measurements/batch
+	Прийом вимірювань
+	пристрій (API-ключ)
+	POST
+	/reminders
+	Створення нагадування
+	user
+	GET
+	/reminders
+	Список нагадувань
+	user
+	POST
+	/reminders/dispatch
+	Розсилання нагадувань
+	admin
+	GET
+	/analytics/insights
+	Аналітика вологості й шкіри
+	user
+	
+
+3 ФУНКЦІЇ АДМІНІСТРУВАННЯ
+
+
+3.1 Проєктування функцій адміністрування
+
+
+Функції адміністрування охоплюють керування користувачами (перегляд, зміна ролі, блокування, видалення), керування системними параметрами, доступ до журналу активності та моніторинг. Усі вони доступні лише ролі admin. Принципи: найменші привілеї, захист від небезпечних самодій, журналювання кожної зміни, валідація значень параметрів (числовий формат).
+
+
+
+
+Таблиця 3.1 — Ендпоінти адміністрування
+Метод
+	Шлях
+	Призначення
+	GET
+	/admin/users
+	Список користувачів із кількістю пристроїв
+	PATCH
+	/admin/users/{id}/role
+	Зміна ролі (user/admin)
+	PATCH
+	/admin/users/{id}/active
+	Блокування й розблокування
+	DELETE
+	/admin/users/{id}
+	Видалення користувача й усіх його даних
+	GET
+	/admin/settings
+	Перегляд системних параметрів
+	PUT
+	/admin/settings/{key}
+	Зміна параметра
+	GET
+	/admin/logs
+	Журнал активності (ліміт, фільтр за подією)
+	GET
+	/admin/stats
+	Моніторинг: користувачі, пристрої, активні сесії, вимірювання, події за 24 год
+	
+
+Таблиця 3.2 — Системні параметри
+Ключ
+	Значення за замовчуванням
+	Призначення
+	temp_min
+	-40
+	Мінімальна допустима температура, °C
+	temp_max
+	85
+	Максимальна допустима температура, °C
+	humidity_low_threshold
+	35
+	Поріг низької вологості, %
+	max_batch_size
+	100
+	Максимум вимірювань у пакеті
+	reminder_window_minutes
+	10
+	Вікно розсилання нагадувань, хв
+	
+
+3.2 Діаграма діяльності адміністрування
+  
+
+ Рисунок 3.1 — Діаграма діяльності адміністрування користувача 
+
+
+3.3 Програмна реалізація
+
+
+Автентифікація й перевірка ролі реалізовані в deps.py (get_current_user, require_admin), адміністративні ендпоінти в admin.py, допоміжні функції журналювання й читання параметрів у services.py. Фрагменти наведено в лістингах 3.1-3.4.
+
+
+ЛІСТИНГ 3.1 deps.py.
+from uuid import UUID
+
+
+import jwt
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+
+from app.database import get_db
+from app.security import decode_token
+
+
+bearer = HTTPBearer()
+
+
+
+
+def get_current_user(cred: HTTPAuthorizationCredentials = Depends(bearer),
+                     db: Session = Depends(get_db)) -> dict:
+    try:
+        payload = decode_token(cred.credentials)
+        user_id = str(UUID(payload["sub"]))
+    except (jwt.PyJWTError, KeyError, ValueError, TypeError):
+        raise HTTPException(401, "Недійсний або прострочений токен")
+    row = db.execute(text("""
+        SELECT user_id, email, role, is_active FROM users WHERE user_id=:u
+    """), {"u": user_id}).mappings().first()
+    if not row or not row["is_active"]:
+        raise HTTPException(401, "Користувача не знайдено або заблоковано")
+    return dict(row)
+
+
+
+
+def require_admin(user: dict = Depends(get_current_user)) -> dict:
+    if user["role"] != "admin":
+        raise HTTPException(403, "Потрібні права адміністратора")
+    return user
+
+
+
+
+
+
+ЛІСТИНГ 3.2 set_role і set_active із admin.py.
+@router.patch("/users/{user_id}/role")
+def set_role(user_id: UUID, data: RoleUpdate, admin: dict = Depends(require_admin),
+             db: Session = Depends(get_db)):
+    if str(user_id) == str(admin["user_id"]):
+        raise HTTPException(400, "Не можна змінити власну роль")
+    res = db.execute(text("UPDATE users SET role=:r WHERE user_id=:u"),
+                     {"r": data.role, "u": str(user_id)})
+    if res.rowcount == 0:
+        raise HTTPException(404, "Користувача не знайдено")
+    log_action(db, admin["user_id"], "role_changed", f"user={user_id} role={data.role}")
+    db.commit()
+    return {"user_id": user_id, "role": data.role}
+
+
+
+
+@router.patch("/users/{user_id}/active")
+def set_active(user_id: UUID, data: ActiveUpdate, admin: dict = Depends(require_admin),
+               db: Session = Depends(get_db)):
+    if str(user_id) == str(admin["user_id"]):
+        raise HTTPException(400, "Не можна заблокувати власний обліковий запис")
+    res = db.execute(text("UPDATE users SET is_active=:a WHERE user_id=:u"),
+                     {"a": data.is_active, "u": str(user_id)})
+    if res.rowcount == 0:
+        raise HTTPException(404, "Користувача не знайдено")
+    log_action(db, admin["user_id"], "user_unblocked" if data.is_active else "user_blocked",
+               f"user={user_id}")
+    db.commit()
+    return {"user_id": user_id, "is_active": data.is_active}
+
+
+
+
+ЛІСТИНГ 3.3 update_setting та get_logs.
+@router.put("/settings/{key}")
+def update_setting(key: str, data: SettingUpdate, admin: dict = Depends(require_admin),
+                   db: Session = Depends(get_db)):
+    try:
+        numeric_value = float(data.value)
+    except ValueError:
+        raise HTTPException(422, "Значення параметра має бути числом")
+    if not math.isfinite(numeric_value):
+        raise HTTPException(422, "Значення параметра має бути скінченним числом")
+    if key in SETTING_BOUNDS:
+        lo, hi = SETTING_BOUNDS[key]
+        if not (lo <= numeric_value <= hi):
+            raise HTTPException(422, f"Значення {key} має бути в діапазоні [{lo}, {hi}]")
+    if key == "temp_min" and numeric_value >= get_setting(db, "temp_max", 85):
+        raise HTTPException(422, "temp_min має бути меншим за temp_max")
+    if key == "temp_max" and numeric_value <= get_setting(db, "temp_min", -40):
+        raise HTTPException(422, "temp_max має бути більшим за temp_min")
+    res = db.execute(text("""
+        UPDATE system_setting SET value=:v, updated_at=now(), updated_by=:a WHERE key=:k
+    """), {"v": data.value, "a": str(admin["user_id"]), "k": key})
+    if res.rowcount == 0:
+        raise HTTPException(404, "Параметр не знайдено")
+    log_action(db, admin["user_id"], "setting_changed", f"{key}={data.value}")
+    db.commit()
+    return {"key": key, "value": data.value}
+
+
+
+
+@router.get("/logs")
+def get_logs(limit: int = Query(50, ge=1, le=500), action: Optional[str] = None,
+             admin: dict = Depends(require_admin), db: Session = Depends(get_db)):
+    rows = db.execute(text("""
+        SELECT l.log_id, l.created_at, u.email, l.action, l.details
+        FROM activity_log l LEFT JOIN users u ON u.user_id = l.user_id
+        WHERE (CAST(:a AS text) IS NULL OR l.action = :a)
+        ORDER BY l.created_at DESC LIMIT :n"""), {"a": action, "n": limit}).mappings().all()
+    return [dict(r) for r in rows]
+
+
+ЛІСТИНГ 3.4 services.py. 
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+
+
+
+def log_action(db: Session, user_id, action: str, details: str = None):
+    """Запис події в журнал активності."""
+    db.execute(text("INSERT INTO activity_log (user_id, action, details) VALUES (:u, :a, :d)"),
+               {"u": str(user_id) if user_id else None, "a": action, "d": details})
+
+
+
+
+def get_setting(db: Session, key: str, default: float) -> float:
+    """Читає числовий системний параметр, інакше повертає значення за замовчуванням."""
+    row = db.execute(text("SELECT value FROM system_setting WHERE key=:k"), {"k": key}).first()
+    try:
+        return float(row[0]) if row else default
+    except ValueError:
+        return default
+
+
+4 ДІАГРАМА ВЗАЄМОДІЇ
+
+
+Діаграму взаємодії (послідовності) наведено на рисунку 4.1. Вона показує обмін повідомленнями між адміністратором, IoT-клієнтом, Web API, модулем бізнес-логіки та базою даних: вхід адміністратора, зміна системного параметра (з записом у журнал), а потім прийом пакета вимірювань, під час якого сервер зчитує щойно змінені параметри. Це демонструє, що правила системи змінюються без правки коду.
+
+
+  
+ Рисунок 4.1 — Діаграма взаємодії: зміна параметра й прийом даних 
+
+
+5 ТЕСТУВАННЯ
+
+
+Тестування виконано вручну через Swagger UI та автоматично (pytest). Результати наведено в таблиці 5.1.
+
+
+Таблиця 5.1 — Результати тестування
+Сценарій
+	Очікуваний результат
+	Результат
+	Вхід із хибним паролем
+	401
+	пройдено
+	Звичайний користувач викликає /admin/users
+	403
+	пройдено
+	Адміністратор блокує користувача, той намагається увійти
+	403 / 401
+	пройдено
+	Адміністратор змінює власну роль
+	400
+	пройдено
+	max_batch_size = 2, пакет із 3 вимірювань
+	413
+	пройдено
+	temp_max = 23, вимірювання 25 °C
+	rejected: 1
+	пройдено
+	Нечислове значення параметра
+	422
+	пройдено
+	Розсилання нагадувань, повторний виклик
+	sent: 1, потім sent: 0
+	пройдено
+	Аналітика без достатніх даних
+	повідомлення «Недостатньо даних»
+	пройдено
+	Журнал після змін, фільтр за подією
+	події присутні
+	пройдено
+	Видалення користувача
+	204, запис журналу збережено
+	пройдено
+	
+
+  
+
+Результат автоматичного тестування: 7 passed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ВИСНОВКИ
+
+
+У роботі розроблено бізнес логіку та функції адміністрування серверної частини системи Lada. Реалізовано автентифікацію за JWT, рольове розмежування доступу, прийом вимірювань із правилами, що налаштовуються через системні параметри, розсилання нагадувань із захистом від повтору та аналітику впливу вологості на стан шкіри з обов'язковою позначкою «не медична рекомендація».
+
+
+Розроблено функції адміністрування: перегляд, зміна ролі, блокування й видалення користувачів із захистом від небезпечних самодій, керування системними параметрами, журнал активності та моніторинг. Побудовано діаграми діяльності та взаємодії. Роботу перевірено вручну через Swagger UI та автоматичними тестами; демонстрацію записано на відео.
+
+
+Обмеження: ендпоінти з лабораторної №2 лишилися без JWT (захист застосовано до нових), доставка нагадувань імітується записом у БД без реального FCM, аналітика не використовує LLM. Ці пункти заплановано в наступних версіях.
