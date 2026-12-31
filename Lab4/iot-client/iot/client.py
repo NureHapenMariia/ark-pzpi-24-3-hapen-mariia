@@ -9,8 +9,8 @@ from iot.sensors import SensorSimulator, is_valid
 class IoTClient:
     def __init__(self, cfg, sensor=None, buffer=None, sender=send_batch):
         self.cfg = cfg
-        self.sensor = sensor or SensorSimulator()
-        self.buffer = buffer or Buffer(limit=cfg.max_buffer)
+        self.sensor = sensor if sensor is not None else SensorSimulator()
+        self.buffer = buffer if buffer is not None else Buffer(limit=cfg.max_buffer)
         self.sender = sender
         self.stats = {"read": 0, "invalid": 0, "sent": 0, "failed_sends": 0}
 

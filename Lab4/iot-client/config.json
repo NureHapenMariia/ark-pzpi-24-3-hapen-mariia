@@ -1,0 +1,11 @@
+{
+  "server_url": "http://127.0.0.1:8000",
+  "api_key": "B1zdyPcCR6Cwkc2dq_dOa5Y7xLEJKD8p",
+  "session_id": "e20c1586-2166-4a02-a0ca-074a7274ed87",
+  "interval_sec": 5.0,
+  "batch_size": 5,
+  "max_buffer": 500,
+  "power_mode": "normal",
+  "retry_max": 3,
+  "retry_pause_sec": 2.0
+}

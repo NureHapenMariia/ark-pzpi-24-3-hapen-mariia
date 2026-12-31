@@ -1,0 +1,2308 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lada — моніторинг умов догляду за шкірою</title>
+  <style>
+    :root {
+      --bg: #f5f2ec;
+      --bg-elevated: #fbf9f6;
+      --card: #ffffff;
+      --border: #e5ded2;
+      --border-strong: #d5cbb9;
+      --text: #1c2824;
+      --muted: #5d6e67;
+      --muted-soft: #85948e;
+      --accent: #2c6e63;
+      --accent-hover: #21574e;
+      --accent-soft: #e6f1ee;
+      --accent-text: #1d5148;
+      --warn: #b96e35;
+      --warn-soft: #faefe4;
+      --danger: #b44747;
+      --danger-soft: #fbecec;
+      --ok: #2e7d5b;
+      --ok-soft: #e7f5ee;
+      --info: #3d6b8e;
+      --info-soft: #eaf2f8;
+      --shadow-sm: 0 1px 2px rgba(28, 40, 36, 0.04), 0 4px 12px rgba(28, 40, 36, 0.04);
+      --shadow-md: 0 8px 28px rgba(28, 40, 36, 0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --radius-xs: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Typography helpers */
+    h1, h2, h3, h4 { margin: 0; font-weight: 650; letter-spacing: -0.02em; }
+    p { margin: 0; }
+    .mono { font-family: var(--mono); font-size: 0.85em; }
+    .num { font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+    .small { font-size: 0.84rem; }
+    .tiny { font-size: 0.76rem; }
+
+    /* Buttons */
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 560;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      padding: 0.56rem 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.08s ease;
+      text-decoration: none;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary { background: var(--card); border-color: var(--border-strong); color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { background: var(--bg-elevated); border-color: var(--accent); color: var(--accent-text); }
+    .btn-soft { background: var(--accent-soft); color: var(--accent-text); }
+    .btn-soft:hover:not(:disabled) { background: #d8eae5; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #f0d0d0; }
+    .btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-warn { background: var(--warn-soft); color: var(--warn); }
+    .btn-warn:hover:not(:disabled) { background: #f3dfcb; }
+    .btn-ghost { background: transparent; color: var(--muted); padding: 0.45rem 0.65rem; }
+    .btn-ghost:hover:not(:disabled) { background: rgba(28,40,36,0.05); color: var(--text); }
+    .btn-sm { padding: 0.36rem 0.68rem; font-size: 0.82rem; border-radius: var(--radius-xs); }
+    .btn-full { width: 100%; }
+
+    /* Form controls */
+    .field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.85rem; }
+    .field label { font-size: 0.83rem; font-weight: 560; color: var(--muted); }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"],
+    input[type="date"], input[type="time"], input[type="datetime-local"], input[type="url"],
+    select, textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.56rem 0.78rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      background: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(44, 110, 99, 0.14);
+    }
+    textarea { resize: vertical; min-height: 70px; }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+      cursor: pointer;
+    }
+    .checkbox-row input { margin-top: 0.18rem; accent-color: var(--accent); }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 1.02rem; display: flex; align-items: center; gap: 0.5rem; }
+
+    .grid { display: grid; gap: 1rem; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .row { display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap; }
+    .row-between { display: flex; gap: 0.75rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .stack { display: flex; flex-direction: column; gap: 0.75rem; }
+    .mt-1 { margin-top: 0.5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .mt-3 { margin-top: 1.4rem; }
+    .mb-1 { margin-bottom: 0.5rem; }
+    .mb-2 { margin-bottom: 1rem; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.22rem 0.58rem;
+      border-radius: 999px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-soft); color: var(--ok); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-info { background: var(--info-soft); color: var(--info); }
+    .badge-accent { background: var(--accent-soft); color: var(--accent-text); }
+    .badge-neutral { background: #efebe3; color: var(--muted); }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    /* Callouts */
+    .callout {
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.87rem;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      display: flex;
+      gap: 0.7rem;
+      align-items: flex-start;
+    }
+    .callout-accent { background: var(--accent-soft); border-color: #c8dfd9; color: var(--accent-text); }
+    .callout-warn { background: var(--warn-soft); border-color: #ebd0b5; color: #7e471d; }
+    .callout-danger { background: var(--danger-soft); border-color: #eec8c8; color: #8c2e2e; }
+
+    /* Auth screen */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(44, 110, 99, 0.11), transparent 38%),
+        radial-gradient(circle at 88% 82%, rgba(194, 120, 62, 0.09), transparent 36%),
+        var(--bg);
+    }
+    .auth-shell {
+      width: 100%;
+      max-width: 960px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .auth-hero {
+      padding: 2.6rem 2.4rem;
+      background: linear-gradient(155deg, #214e47 0%, #2c6e63 62%, #3f8477 100%);
+      color: #f4faf8;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.16);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .auth-hero h1 { font-size: 1.95rem; line-height: 1.2; color: #fff; margin-bottom: 0.75rem; }
+    .auth-hero p { color: rgba(244, 250, 248, 0.85); font-size: 0.95rem; }
+    .hero-features { display: grid; gap: 0.65rem; margin-top: 1.5rem; }
+    .hero-feature {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.88rem;
+      color: rgba(255,255,255,0.92);
+    }
+    .hero-feature svg { flex-shrink: 0; opacity: 0.9; }
+    .hero-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255,255,255,0.16);
+      font-size: 0.77rem;
+      color: rgba(255,255,255,0.78);
+    }
+    .hero-pill {
+      padding: 0.22rem 0.56rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+    }
+    .auth-panel { padding: 2.3rem 2.2rem; display: flex; flex-direction: column; justify-content: center; }
+
+    /* Tabs */
+    .tabs {
+      display: inline-flex;
+      background: #eee9e0;
+      padding: 4px;
+      border-radius: 11px;
+      gap: 2px;
+      margin-bottom: 1.25rem;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      padding: 0.42rem 0.9rem;
+      font-size: 0.86rem;
+      border-radius: 8px;
+    }
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(28, 40, 36, 0.08);
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 256px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: #fcfaf7;
+      border-right: 1px solid var(--border);
+      padding: 1.2rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .sidebar .brand { color: var(--text); padding: 0 0.45rem; }
+    .sidebar .brand-mark { background: var(--accent); color: #fff; }
+    .nav-group { display: flex; flex-direction: column; gap: 0.22rem; }
+    .nav-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted-soft);
+      font-weight: 650;
+      padding: 0.4rem 0.65rem 0.2rem;
+    }
+    .nav-item {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 0.58rem 0.72rem;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 540;
+      gap: 0.65rem;
+    }
+    .nav-item:hover { background: #f0ebe2; color: var(--text); }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 620;
+    }
+    .nav-item svg { flex-shrink: 0; }
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.55rem 0.6rem;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 650;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .user-meta { min-width: 0; flex: 1; }
+    .user-name { font-size: 0.86rem; font-weight: 620; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-email { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.65rem;
+      background: rgba(245, 242, 236, 0.88);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 0.75rem; }
+    .mobile-menu-btn { display: none; }
+    .page-title { font-size: 1.25rem; }
+    .content {
+      padding: 1.5rem 1.65rem 3.5rem;
+      max-width: 1240px;
+      width: 100%;
+    }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* KPI cards */
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.05rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.35rem; }
+    .kpi-val { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.76rem; color: var(--muted-soft); margin-top: 0.2rem; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; background: var(--card); }
+    th, td { padding: 0.65rem 0.82rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--bg-elevated);
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #faf8f4; }
+
+    /* Device / Entry cards */
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      background: var(--bg-elevated);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .list-item.clickable { cursor: pointer; }
+    .list-item.clickable:hover { border-color: var(--border-strong); background: #fff; }
+    .list-item.selected { border-color: var(--accent); background: var(--accent-soft); }
+
+    /* Chips & selectors */
+    .chip-group { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .chip-toggle {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 0.34rem 0.76rem;
+      font-size: 0.82rem;
+      font-weight: 560;
+    }
+    .chip-toggle.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .rating-group { display: flex; gap: 0.4rem; }
+    .rating-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      font-weight: 650;
+      color: var(--muted);
+      padding: 0;
+    }
+    .rating-btn.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Code block */
+    .code-box {
+      background: #1c2623;
+      color: #e6f1ee;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+    }
+
+    /* Chart */
+    .chart-box { width: 100%; overflow-x: auto; }
+    .chart-box svg { width: 100%; min-width: 520px; height: auto; display: block; }
+    .legend { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 0.4rem; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    /* API Inspector drawer */
+    .inspector {
+      position: fixed;
+      bottom: 0;
+      right: 1.25rem;
+      width: min(560px, calc(100vw - 2.5rem));
+      background: #1b2522;
+      color: #e8f1ee;
+      border-radius: 14px 14px 0 0;
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.18);
+      z-index: 40;
+      overflow: hidden;
+      border: 1px solid #30423c;
+      border-bottom: none;
+    }
+    .inspector-bar {
+      padding: 0.55rem 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      cursor: pointer;
+      font-size: 0.8rem;
+      background: #22302c;
+    }
+    .inspector-body {
+      display: none;
+      padding: 0.85rem 0.95rem;
+      max-height: 290px;
+      overflow: auto;
+      font-family: var(--mono);
+      font-size: 0.77rem;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .inspector.open .inspector-body { display: block; }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 380px;
+    }
+    .toast {
+      background: var(--text);
+      color: #fff;
+      padding: 0.72rem 1rem;
+      border-radius: 11px;
+      font-size: 0.87rem;
+      box-shadow: var(--shadow-md);
+      animation: fadeIn 0.16s ease;
+    }
+    .toast.ok { background: var(--ok); }
+    .toast.err { background: var(--danger); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 30, 27, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 1.4rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .auth-shell { grid-template-columns: 1fr; }
+      .auth-hero { padding: 1.8rem; }
+    }
+    @media (max-width: 820px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 45;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: var(--shadow-md);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .content { padding: 1.1rem 1rem 4rem; }
+      .topbar { padding: 0.85rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast notifications -->
+  <div class="toast-wrap" id="toasts"></div>
+
+  <!-- Settings Modal (API URL & Profile) -->
+  <div class="modal-backdrop" id="apiModal" onclick="if(event.target===this) closeModal('apiModal')">
+    <div class="modal">
+      <div class="card-header">
+        <h3 class="card-title">Налаштування підключення</h3>
+        <button class="btn-ghost btn-sm" onclick="closeModal('apiModal')">✕</button>
+      </div>
+      <div class="field">
+        <label for="apiUrlInput">Адреса сервера Lada API</label>
+        <input id="apiUrlInput" type="url" placeholder="http://localhost:8000">
+        <span class="tiny muted">За замовчуванням у Docker Compose API доступний на <span class="mono">http://localhost:8000</span>.</span>
+      </div>
+      <div class="row-between mt-2">
+        <button class="btn-secondary btn-sm" onclick="resetApiUrl()">Скинути</button>
+        <div class="row">
+          <button class="btn-secondary btn-sm" onclick="closeModal('apiModal')">Скасувати</button>
+          <button class="btn-primary btn-sm" onclick="saveApiUrl()">Зберегти та перевірити</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div class="modal-backdrop" id="profileModal" onclick="if(event.target===this) closeModal('profileModal')">
+    <div class="modal">
+      <div class="card-header">
+        <h3 class="card-title">Мій профіль</h3>
+        <button class="btn-ghost btn-sm" onclick="closeModal('profileModal')">✕</button>
+      </div>
+      <div id="profileDetails" class="stack small"></div>
+      <div class="callout callout-danger mt-2">
+        <div>
+          <strong>Видалення даних (право користувача)</strong>
+          <div class="tiny mt-1">Каскадно видалить обліковий запис, пристрої, вимірювання, журнал догляду та нагадування.</div>
+          <button class="btn-danger btn-sm mt-1" onclick="deleteOwnAccount()">Видалити мій акаунт</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH SCREEN -->
+  <div class="auth-wrapper" id="authScreen">
+    <div class="auth-shell">
+      <div class="auth-hero">
+        <div>
+          <div class="brand">
+            <div class="brand-mark">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+              </svg>
+            </div>
+            <span>Lada</span>
+          </div>
+          <h1 class="mt-3">Моніторинг умов довкілля та догляду за шкірою</h1>
+          <p>Єдина веб-панель для перегляду показників датчиків, журналу догляду, нагадувань, аналітики та адміністрування системи.</p>
+
+          <div class="hero-features">
+            <div class="hero-feature">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <span>Температура, вологість та освітленість із добовими агрегатами</span>
+            </div>
+            <div class="hero-feature">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>Журнал засобів догляду, спостереження та розумні нагадування</span>
+            </div>
+            <div class="hero-feature">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Автентифікація JWT, RBAC-адміністрування та журнал аудиту</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-footer">
+          <span class="hero-pill">Docker Compose</span>
+          <span class="hero-pill">FastAPI + PostgreSQL</span>
+          <span class="hero-pill">IoT-клієнт (емулятор)</span>
+          <span class="hero-pill">Без мобільної версії</span>
+        </div>
+      </div>
+
+      <div class="auth-panel">
+        <div class="row-between mb-2">
+          <div class="tabs" style="margin-bottom:0">
+            <button class="tab-btn active" id="authTabLogin" onclick="switchAuthTab('login')">Вхід</button>
+            <button class="tab-btn" id="authTabReg" onclick="switchAuthTab('register')">Реєстрація</button>
+          </div>
+          <span class="badge badge-neutral" id="authHealthBadge"><span class="dot"></span>Перевірка…</span>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="field">
+            <label for="loginEmail">Email</label>
+            <input id="loginEmail" type="email" required placeholder="admin@lada.app" autocomplete="username">
+          </div>
+          <div class="field">
+            <label for="loginPassword">Пароль</label>
+            <input id="loginPassword" type="password" required placeholder="Введіть пароль" autocomplete="current-password">
+          </div>
+          <button class="btn-primary btn-full mt-1" type="submit" id="loginBtn">Увійти в систему</button>
+
+          <div class="mt-2 pt-1">
+            <div class="tiny muted mb-1">Швидка підстановка (для локальної демонстрації):</div>
+            <div class="row">
+              <button type="button" class="btn-secondary btn-sm" onclick="fillDemo('admin@lada.app','admin12345')">Адмін (demo)</button>
+              <button type="button" class="btn-secondary btn-sm" onclick="fillDemo('demo@lada.app','demo12345')">Користувач (demo)</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+          <div class="field">
+            <label for="regName">Ім'я (відображуване)</label>
+            <input id="regName" type="text" required placeholder="Марія">
+          </div>
+          <div class="field">
+            <label for="regEmail">Email</label>
+            <input id="regEmail" type="email" required placeholder="maria@lada.app">
+          </div>
+          <div class="field">
+            <label for="regPassword">Пароль (мін. 6 символів)</label>
+            <input id="regPassword" type="password" required minlength="6" placeholder="Мінімум 6 символів">
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="regConsentData" required>
+            <span>Погоджуюсь на обробку персональних даних (обов'язково згідно з Vision &amp; Scope)</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="regConsentPhoto">
+            <span>Дозволяю зберігання фото спостережень (необов'язково)</span>
+          </label>
+          <button class="btn-primary btn-full mt-1" type="submit" id="regBtn">Створити акаунт</button>
+        </form>
+
+        <div id="authError" class="callout callout-danger mt-2 hidden"></div>
+
+        <div class="row-between mt-3 tiny muted">
+          <button class="btn-ghost btn-sm" type="button" onclick="openApiModal()">⚙ API: <span class="mono" id="authApiLabel">http://localhost:8000</span></button>
+          <a href="http://localhost:8000/docs" id="authDocsLink" target="_blank" rel="noopener" style="color:var(--accent-text)">Swagger UI ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION -->
+  <div class="app-shell hidden" id="appShell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+        <span>Lada</span>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">Робочий простір</div>
+        <button class="nav-item active" data-view="overview" onclick="go('overview')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Огляд
+        </button>
+        <button class="nav-item" data-view="devices" onclick="go('devices')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
+          Пристрої та IoT
+        </button>
+        <button class="nav-item" data-view="analytics" onclick="go('analytics')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Аналітика
+        </button>
+        <button class="nav-item" data-view="care" onclick="go('care')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Журнал догляду
+        </button>
+        <button class="nav-item" data-view="reminders" onclick="go('reminders')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Нагадування
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">Система</div>
+        <button class="nav-item" data-view="admin" onclick="go('admin')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Адміністрування
+        </button>
+        <a class="nav-item" id="sidebarDocsLink" href="http://localhost:8000/docs" target="_blank" rel="noopener">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Swagger UI
+        </a>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-chip" style="cursor:pointer" onclick="openProfileModal()" title="Відкрити профіль">
+          <div class="avatar" id="userAvatar">L</div>
+          <div class="user-meta">
+            <div class="user-name" id="userDisplayName">Користувач</div>
+            <div class="user-email" id="userEmailLabel">—</div>
+          </div>
+          <span class="badge badge-accent" id="userRoleBadge">user</span>
+        </div>
+        <div class="row-between">
+          <button class="btn-ghost btn-sm" onclick="openApiModal()">⚙ API</button>
+          <button class="btn-secondary btn-sm" onclick="logout()">Вийти</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn-secondary btn-sm mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+          <h1 class="page-title" id="pageTitle">Огляд</h1>
+        </div>
+        <div class="row">
+          <span class="badge badge-neutral" id="healthBadge" style="cursor:pointer" onclick="checkHealth()" title="Перевірити /health">
+            <span class="dot"></span>Перевірка API…
+          </span>
+          <button class="btn-secondary btn-sm" onclick="refreshCurrentView()">↻ Оновити</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW: OVERVIEW -->
+        <section class="view active" id="view-overview">
+          <div class="card mb-2" style="background: linear-gradient(135deg, #214e47 0%, #2c6e63 70%, #3d8175 100%); color:#fff; border:none;">
+            <div class="row-between">
+              <div>
+                <h2 style="font-size:1.35rem; color:#fff" id="welcomeTitle">Вітаємо в системі Lada!</h2>
+                <p class="small mt-1" style="color:rgba(255,255,255,0.86); max-width:640px;">
+                  Веб-інтерфейс розгорнутої системи для демонстрації бізнес-логіки, аналітики, керування IoT-клієнтом та функцій адміністрування.
+                </p>
+              </div>
+              <div class="row">
+                <button class="btn-sm" style="background:#fff; color:var(--accent-text);" onclick="go('devices')">+ Підключити датчик</button>
+                <button class="btn-sm" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.28);" onclick="go('care')">Журнал догляду</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-4 mb-2" id="overviewKpis"></div>
+
+          <div class="grid grid-2 mb-2">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Аналітична підказка</h3>
+                <span class="badge badge-warn">Не медична рекомендація</span>
+              </div>
+              <div id="overviewInsights" class="stack small">
+                <div class="empty">Завантаження аналітики…</div>
+              </div>
+              <div class="mt-2">
+                <button class="btn-soft btn-sm" onclick="go('analytics')">Детальна аналітика →</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Стан компонентів системи</h3>
+                <span class="badge badge-ok" id="overviewStatusPill">Готово</span>
+              </div>
+              <div class="stack small">
+                <div class="row-between list-item">
+                  <span><strong>Серверна частина</strong> (FastAPI)</span>
+                  <span class="badge badge-neutral" id="compApi">Перевірка…</span>
+                </div>
+                <div class="row-between list-item">
+                  <span><strong>База даних</strong> (PostgreSQL)</span>
+                  <span class="badge badge-neutral" id="compDb">Перевірка…</span>
+                </div>
+                <div class="row-between list-item">
+                  <span><strong>Веб-клієнт</strong> (Nginx / HTML5)</span>
+                  <span class="badge badge-ok">Активний</span>
+                </div>
+                <div class="row-between list-item">
+                  <span><strong>IoT-клієнт</strong> (емулятор / Docker profile <span class="mono">iot</span>)</span>
+                  <span class="badge badge-info" id="compIot">CLI / Контейнер</span>
+                </div>
+                <div class="row-between list-item">
+                  <span><strong>Мобільний клієнт</strong> (Android)</span>
+                  <span class="badge badge-neutral">Відсутній у випуску</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Динаміка середовища (останні агрегати)</h3>
+              <button class="btn-secondary btn-sm" onclick="go('analytics')">Перейти до графіків</button>
+            </div>
+            <div id="overviewChart"><div class="empty">Оберіть пристрій або додайте вимірювання у розділі «Пристрої та IoT».</div></div>
+          </div>
+        </section>
+
+        <!-- VIEW: DEVICES & IOT -->
+        <section class="view" id="view-devices">
+          <div id="newApiKeyBanner" class="callout callout-accent mb-2 hidden">
+            <div style="width:100%">
+              <div class="row-between">
+                <strong>Новий пристрій зареєстровано! Збережіть API-ключ — він показується лише один раз:</strong>
+                <button class="btn-ghost btn-sm" onclick="document.getElementById('newApiKeyBanner').classList.add('hidden')">✕</button>
+              </div>
+              <div class="row mt-1">
+                <code class="mono" style="background:#fff; padding:0.38rem 0.65rem; border-radius:7px; border:1px solid #b9d7d0; user-select:all;" id="newApiKeyValue"></code>
+                <button class="btn-primary btn-sm" onclick="copyText(state.lastApiKey, 'API-ключ скопійовано')">Копіювати</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-2 mb-2">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Мої пристрої</h3>
+                <button class="btn-secondary btn-sm" onclick="loadDevices()">↻</button>
+              </div>
+              <div id="devicesList" class="stack"><div class="empty">Завантаження пристроїв…</div></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Зареєструвати пристрій</h3>
+              </div>
+              <form onsubmit="createDevice(event)">
+                <div class="field">
+                  <label for="devName">Назва пристрою</label>
+                  <input id="devName" type="text" required placeholder="Наприклад: Спальня ESP32">
+                </div>
+                <div class="grid grid-2">
+                  <div class="field">
+                    <label for="devHwId">Апаратний ID (hw_id)</label>
+                    <input id="devHwId" type="text" required placeholder="LADA-EMU-01">
+                  </div>
+                  <div class="field">
+                    <label for="devKind">Тип</label>
+                    <select id="devKind">
+                      <option value="emulator">emulator (програмний)</option>
+                      <option value="esp32">esp32 (фізичний)</option>
+                    </select>
+                  </div>
+                </div>
+                <button class="btn-primary" type="submit">Створити пристрій та отримати ключ</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card mb-2">
+            <div class="card-header">
+              <h3 class="card-title">Керування сесією вимірювань</h3>
+              <span class="badge badge-neutral" id="selectedDeviceBadge">Пристрій не обрано</span>
+            </div>
+            <div class="row mb-2">
+              <button class="btn-primary btn-sm" onclick="startSession()">▶ Почати нову сесію</button>
+              <input id="sessionIdInput" type="text" placeholder="UUID активної сесії" style="max-width:340px;" onchange="state.sessionId=this.value.trim(); saveState(); updateIotSnippets();">
+              <button class="btn-secondary btn-sm" onclick="loadMeasurements()">Завантажити вимірювання</button>
+              <button class="btn-danger btn-sm" onclick="closeSession()">■ Закрити сесію</button>
+            </div>
+
+            <div class="grid grid-2">
+              <div>
+                <div class="row-between mb-1">
+                  <span class="small"><strong>Швидке тестове вимірювання</strong> (POST /measurements/batch)</span>
+                </div>
+                <form onsubmit="sendSampleMeasurement(event)" class="list-item">
+                  <div class="field">
+                    <label for="sampleApiKey">X-API-Key пристрою</label>
+                    <input id="sampleApiKey" type="text" placeholder="Вставте api_key пристрою" oninput="updateIotSnippets()">
+                  </div>
+                  <div class="grid grid-3">
+                    <div class="field">
+                      <label for="sampleTemp">Temp (°C)</label>
+                      <input id="sampleTemp" type="number" step="0.1" value="22.4">
+                    </div>
+                    <div class="field">
+                      <label for="sampleHum">Hum (%)</label>
+                      <input id="sampleHum" type="number" step="0.1" value="44.0">
+                    </div>
+                    <div class="field">
+                      <label for="sampleLux">Lux</label>
+                      <input id="sampleLux" type="number" step="1" value="320">
+                    </div>
+                  </div>
+                  <button class="btn-soft btn-sm" type="submit">Надіслати вимірювання</button>
+                </form>
+              </div>
+
+              <div>
+                <div class="row-between mb-1">
+                  <span class="small"><strong>Налаштування IoT-клієнта</strong></span>
+                  <button class="btn-ghost btn-sm" onclick="copyText(document.getElementById('iotCmdBox').textContent, 'Команди скопійовано')">Копіювати</button>
+                </div>
+                <div class="code-box" id="iotCmdBox"></div>
+              </div>
+            </div>
+
+            <div class="mt-2">
+              <div class="row-between mb-1">
+                <h4 class="small muted">Останні вимірювання сесії</h4>
+                <span class="tiny muted" id="measCountLabel"></span>
+              </div>
+              <div id="measurementsTable"><div class="empty">Запустіть або вкажіть session_id, щоб переглянути вимірювання.</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ANALYTICS -->
+        <section class="view" id="view-analytics">
+          <div class="card mb-2">
+            <div class="row-between">
+              <div class="row">
+                <select id="analyticsDeviceSelect" style="min-width:230px;" onchange="onSelectAnalyticsDevice(this.value)">
+                  <option value="">Оберіть пристрій…</option>
+                </select>
+                <input id="dateFrom" type="date" style="width:auto;">
+                <input id="dateTo" type="date" style="width:auto;">
+                <button class="btn-secondary btn-sm" onclick="loadAggregates()">Показати</button>
+              </div>
+              <button class="btn-primary btn-sm" onclick="recalculateAggregates()">↻ Перерахувати агрегати</button>
+            </div>
+          </div>
+
+          <div class="grid grid-3 mb-2" id="insightsCard">
+            <div class="card" style="grid-column: span 2;">
+              <div class="card-header">
+                <h3 class="card-title">Порівняння умов за днями</h3>
+                <div class="legend">
+                  <span class="legend-item"><span class="swatch" style="background:#c2783e"></span>Температура (°C)</span>
+                  <span class="legend-item"><span class="swatch" style="background:#2c6e63"></span>Вологість (%)</span>
+                  <span class="legend-item"><span class="swatch" style="background:#3d6b8e"></span>Освітленість (lux)</span>
+                </div>
+              </div>
+              <div id="analyticsChart"><div class="empty">Немає агрегованих даних. Натисніть «Перерахувати агрегати».</div></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Підказки</h3>
+                <span class="badge badge-warn">Не медична рекомендація</span>
+              </div>
+              <div id="analyticsInsights" class="stack small">
+                <div class="empty">Завантаження…</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Таблиця добових агрегатів</h3>
+            </div>
+            <div id="aggregatesTable"><div class="empty">Дані ще не завантажено.</div></div>
+          </div>
+        </section>
+
+        <!-- VIEW: CARE JOURNAL -->
+        <section class="view" id="view-care">
+          <div class="grid grid-2 mb-2">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Новий запис догляду</h3>
+              </div>
+              <form onsubmit="createCareEntry(event)">
+                <div class="field">
+                  <label>Засоби догляду</label>
+                  <div class="chip-group" id="productChips"><span class="small muted">Завантаження каталогу…</span></div>
+                </div>
+                <div class="field">
+                  <label for="careTime">Дата та час</label>
+                  <input id="careTime" type="datetime-local" required>
+                </div>
+                <div class="field">
+                  <label for="careNote">Нотатка</label>
+                  <textarea id="careNote" placeholder="Наприклад: ранковий догляд після вмивання"></textarea>
+                </div>
+                <button class="btn-primary" type="submit">Додати запис</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Нове спостереження стану шкіри</h3>
+              </div>
+              <form onsubmit="createObservation(event)">
+                <div class="field">
+                  <label>Оцінка стану шкіри (1 — погано, 5 — відмінно)</label>
+                  <div class="rating-group" id="ratingButtons">
+                    <button type="button" class="rating-btn" data-val="1" onclick="setRating(1)">1</button>
+                    <button type="button" class="rating-btn" data-val="2" onclick="setRating(2)">2</button>
+                    <button type="button" class="rating-btn" data-val="3" onclick="setRating(3)">3</button>
+                    <button type="button" class="rating-btn selected" data-val="4" onclick="setRating(4)">4</button>
+                    <button type="button" class="rating-btn" data-val="5" onclick="setRating(5)">5</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="obsTime">Дата та час</label>
+                  <input id="obsTime" type="datetime-local" required>
+                </div>
+                <div class="field">
+                  <label for="obsNote">Коментар</label>
+                  <textarea id="obsNote" placeholder="Відчуття сухості, почервоніння або комфорт…"></textarea>
+                </div>
+                <button class="btn-primary" type="submit">Зберегти спостереження</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Історія догляду</h3>
+              </div>
+              <div id="careEntriesList" class="stack"><div class="empty">Завантаження…</div></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Історія спостережень</h3>
+              </div>
+              <div id="observationsList" class="stack"><div class="empty">Завантаження…</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: REMINDERS -->
+        <section class="view" id="view-reminders">
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Створити нагадування</h3>
+              </div>
+              <form onsubmit="createReminder(event)">
+                <div class="field">
+                  <label for="remTitle">Назва</label>
+                  <input id="remTitle" type="text" required placeholder="Наприклад: Нанести SPF 50">
+                </div>
+                <div class="field">
+                  <label for="remTime">Час нагадування</label>
+                  <input id="remTime" type="time" required value="08:30">
+                </div>
+                <div class="field">
+                  <label>Дні тижня</label>
+                  <div class="chip-group" id="weekdayChips"></div>
+                  <div class="row mt-1">
+                    <button type="button" class="btn-ghost btn-sm" onclick="setWeekdays([1,2,3,4,5,6,7])">Щодня</button>
+                    <button type="button" class="btn-ghost btn-sm" onclick="setWeekdays([1,2,3,4,5])">Будні</button>
+                    <button type="button" class="btn-ghost btn-sm" onclick="setWeekdays([6,7])">Вихідні</button>
+                  </div>
+                </div>
+                <button class="btn-primary" type="submit">Додати нагадування</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Мої нагадування</h3>
+                <button class="btn-warn btn-sm hidden" id="dispatchBtn" onclick="dispatchReminders()">📨 Запустити розсилку (admin)</button>
+              </div>
+              <div id="remindersList" class="stack"><div class="empty">Завантаження…</div></div>
+              <div id="dispatchResult" class="callout callout-accent mt-2 hidden"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ADMIN -->
+        <section class="view" id="view-admin">
+          <div id="adminForbidden" class="card hidden">
+            <div class="callout callout-warn">
+              <div>
+                <strong>Потрібні права адміністратора</strong>
+                <div class="small mt-1">Ваш поточний акаунт має роль <span class="mono">user</span>. Розділ адміністрування доступний лише користувачам із роллю <span class="mono">admin</span>.</div>
+                <button class="btn-secondary btn-sm mt-2" onclick="go('overview')">Повернутися до огляду</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="adminContent" class="hidden">
+            <div class="grid grid-3 mb-2" id="adminStatsGrid"></div>
+
+            <div class="row-between mb-2">
+              <div class="tabs" style="margin-bottom:0">
+                <button class="tab-btn active" id="adminTabUsers" onclick="switchAdminTab('users')">Користувачі</button>
+                <button class="tab-btn" id="adminTabSettings" onclick="switchAdminTab('settings')">Параметри системи</button>
+                <button class="tab-btn" id="adminTabLogs" onclick="switchAdminTab('logs')">Журнал активності</button>
+              </div>
+              <button class="btn-secondary btn-sm" onclick="loadAdminAll()">↻ Оновити все</button>
+            </div>
+
+            <div class="card" id="adminPanelUsers">
+              <div id="adminUsersTable"><div class="empty">Завантаження…</div></div>
+            </div>
+
+            <div class="card hidden" id="adminPanelSettings">
+              <div class="callout callout-accent mb-2">
+                <span>Зміни застосовуються миттєво без перезапуску сервера (наприклад, <span class="mono">max_batch_size</span>, <span class="mono">temp_min</span>, <span class="mono">temp_max</span>, <span class="mono">humidity_low_threshold</span>).</span>
+              </div>
+              <div id="adminSettingsTable"><div class="empty">Завантаження…</div></div>
+            </div>
+
+            <div class="card hidden" id="adminPanelLogs">
+              <div class="row mb-2">
+                <input id="logActionFilter" type="text" placeholder="Фільтр за action (наприклад: login, setting_changed)" style="max-width:340px;">
+                <select id="logLimit" style="width:auto;">
+                  <option value="20">20 записів</option>
+                  <option value="50" selected>50 записів</option>
+                  <option value="100">100 записів</option>
+                </select>
+                <button class="btn-secondary btn-sm" onclick="loadAdminLogs()">Фільтрувати</button>
+              </div>
+              <div id="adminLogsTable"><div class="empty">Завантаження…</div></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Collapsible API Inspector -->
+  <div class="inspector" id="inspector">
+    <div class="inspector-bar" onclick="document.getElementById('inspector').classList.toggle('open')">
+      <span class="mono" id="inspectorTitle">Консоль API — очікування запитів…</span>
+      <span id="inspectorStatus" class="badge badge-neutral">—</span>
+    </div>
+    <div class="inspector-body" id="inspectorBody">Натисніть будь-яку дію в інтерфейсі, щоб побачити відповідь сервера.</div>
+  </div>
+
+  <script>
+    const WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"];
+    const DEFAULT_API = "http://localhost:8000";
+
+    const VIEW_TITLES = {
+      overview: "Огляд",
+      devices: "Пристрої та IoT",
+      analytics: "Аналітика",
+      care: "Журнал догляду",
+      reminders: "Нагадування",
+      admin: "Адміністрування",
+    };
+
+    const state = {
+      apiUrl: localStorage.getItem("lada_api_url") || DEFAULT_API,
+      token: localStorage.getItem("lada_token") || "",
+      role: localStorage.getItem("lada_role") || "",
+      userId: "",
+      user: null,
+      view: "overview",
+      devices: [],
+      selectedDeviceId: localStorage.getItem("lada_device_id") || "",
+      sessionId: localStorage.getItem("lada_session_id") || "",
+      lastApiKey: "",
+      products: [],
+      selectedProducts: new Set(),
+      selectedRating: 4,
+      selectedWeekdays: new Set([1, 2, 3, 4, 5]),
+      adminTab: "users",
+    };
+
+    function saveState() {
+      localStorage.setItem("lada_api_url", state.apiUrl);
+      if (state.token) localStorage.setItem("lada_token", state.token);
+      else localStorage.removeItem("lada_token");
+      if (state.role) localStorage.setItem("lada_role", state.role);
+      else localStorage.removeItem("lada_role");
+      if (state.selectedDeviceId) localStorage.setItem("lada_device_id", state.selectedDeviceId);
+      if (state.sessionId) localStorage.setItem("lada_session_id", state.sessionId);
+    }
+
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    function parseJwt(token) {
+      try {
+        const part = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+        return JSON.parse(decodeURIComponent(atob(part).split("").map(c =>
+          "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)
+        ).join("")));
+      } catch {
+        return null;
+      }
+    }
+
+    function fmtDateTime(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (isNaN(d)) return esc(iso);
+      return d.toLocaleString("uk-UA", {
+        day: "2-digit", month: "2-digit", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    function localDatetimeInputValue(date = new Date()) {
+      const pad = n => String(n).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function toast(msg, kind = "") {
+      const el = document.createElement("div");
+      el.className = "toast " + kind;
+      el.textContent = msg;
+      document.getElementById("toasts").appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    async function copyText(text, label = "Скопійовано") {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast(label, "ok");
+      } catch {
+        toast("Не вдалося скопіювати автоматично", "err");
+      }
+    }
+
+    function updateApiLinks() {
+      const docs = state.apiUrl.replace(/\/$/, "") + "/docs";
+      document.getElementById("authApiLabel").textContent = state.apiUrl;
+      document.getElementById("authDocsLink").href = docs;
+      document.getElementById("sidebarDocsLink").href = docs;
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function openApiModal() {
+      document.getElementById("apiUrlInput").value = state.apiUrl;
+      openModal("apiModal");
+    }
+    function resetApiUrl() {
+      document.getElementById("apiUrlInput").value = DEFAULT_API;
+    }
+    async function saveApiUrl() {
+      const val = document.getElementById("apiUrlInput").value.trim().replace(/\/$/, "");
+      if (!val) return;
+      state.apiUrl = val;
+      saveState();
+      updateApiLinks();
+      closeModal("apiModal");
+      await checkHealth();
+      toast("Адресу API оновлено", "ok");
+    }
+
+    async function api(path, opts = {}) {
+      const url = state.apiUrl.replace(/\/$/, "") + path;
+      const headers = { ...(opts.headers || {}) };
+      if (opts.body !== undefined && !headers["Content-Type"]) {
+        headers["Content-Type"] = "application/json";
+      }
+      if (state.token && opts.auth !== false && !headers["Authorization"]) {
+        headers["Authorization"] = "Bearer " + state.token;
+      }
+      const method = opts.method || "GET";
+      const t0 = performance.now();
+      let res, data = null;
+      try {
+        res = await fetch(url, {
+          method,
+          headers,
+          body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+        });
+      } catch (e) {
+        updateInspector(method, path, 0, Math.round(performance.now() - t0), { error: String(e) });
+        throw new Error("Сервер недоступний. Перевірте, що API запущено на " + state.apiUrl);
+      }
+      const ms = Math.round(performance.now() - t0);
+      if (res.status !== 204) {
+        const text = await res.text();
+        try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+      }
+      updateInspector(method, path, res.status, ms, data);
+      if (!res.ok) {
+        const detail = (data && data.detail)
+          ? (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail))
+          : `HTTP ${res.status}`;
+        if (res.status === 401 && opts.auth !== false && path !== "/auth/login") {
+          toast("Сесія закінчилася. Увійдіть знову.", "err");
+          logout(false);
+        }
+        const err = new Error(detail);
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
+
+    function updateInspector(method, path, status, ms, data) {
+      document.getElementById("inspectorTitle").textContent = `${method} ${path} · ${ms} мс`;
+      const badge = document.getElementById("inspectorStatus");
+      badge.textContent = status === 0 ? "ERR" : status;
+      badge.className = "badge " + (status >= 200 && status < 300 ? "badge-ok" : "badge-danger");
+      document.getElementById("inspectorBody").textContent =
+        data === null ? "(204 No Content)" : JSON.stringify(data, null, 2);
+    }
+
+    async function checkHealth() {
+      const t0 = performance.now();
+      const setStatus = (ok, text) => {
+        const cls = "badge " + (ok ? "badge-ok" : "badge-danger");
+        for (const id of ["healthBadge", "authHealthBadge"]) {
+          const el = document.getElementById(id);
+          if (el) { el.className = cls; el.innerHTML = `<span class="dot"></span>${esc(text)}`; }
+        }
+        const cApi = document.getElementById("compApi");
+        const cDb = document.getElementById("compDb");
+        const pill = document.getElementById("overviewStatusPill");
+        if (cApi) { cApi.className = cls; cApi.textContent = ok ? "Онлайн" : "Недоступно"; }
+        if (cDb) { cDb.className = cls; cDb.textContent = ok ? "Підключено" : "Немає зв'язку"; }
+        if (pill) { pill.className = cls; pill.textContent = ok ? "Система працює" : "Перевірте API"; }
+      };
+      try {
+        await api("/health", { auth: false });
+        const ms = Math.round(performance.now() - t0);
+        setStatus(true, `Онлайн · ${ms} мс`);
+      } catch {
+        setStatus(false, "Офлайн");
+      }
+    }
+
+    /* AUTH */
+    function switchAuthTab(tab) {
+      const isLogin = tab === "login";
+      document.getElementById("authTabLogin").classList.toggle("active", isLogin);
+      document.getElementById("authTabReg").classList.toggle("active", !isLogin);
+      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("registerForm").classList.toggle("hidden", isLogin);
+      document.getElementById("authError").classList.add("hidden");
+    }
+
+    function fillDemo(email, pw) {
+      document.getElementById("loginEmail").value = email;
+      document.getElementById("loginPassword").value = pw;
+    }
+
+    function showAuthError(msg) {
+      const box = document.getElementById("authError");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      document.getElementById("authError").classList.add("hidden");
+      const btn = document.getElementById("loginBtn");
+      btn.disabled = true;
+      try {
+        const res = await api("/auth/login", {
+          method: "POST",
+          auth: false,
+          body: {
+            email: document.getElementById("loginEmail").value.trim(),
+            password: document.getElementById("loginPassword").value,
+          },
+        });
+        state.token = res.access_token;
+        state.role = res.role;
+        saveState();
+        await enterApp();
+        toast("Успішний вхід", "ok");
+      } catch (err) {
+        showAuthError(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      document.getElementById("authError").classList.add("hidden");
+      const btn = document.getElementById("regBtn");
+      btn.disabled = true;
+      try {
+        const email = document.getElementById("regEmail").value.trim();
+        const password = document.getElementById("regPassword").value;
+        await api("/users", {
+          method: "POST",
+          auth: false,
+          body: {
+            email,
+            password,
+            display_name: document.getElementById("regName").value.trim(),
+            consent_photo: document.getElementById("regConsentPhoto").checked,
+          },
+        });
+        const loginRes = await api("/auth/login", {
+          method: "POST",
+          auth: false,
+          body: { email, password },
+        });
+        state.token = loginRes.access_token;
+        state.role = loginRes.role;
+        saveState();
+        await enterApp();
+        toast("Акаунт створено!", "ok");
+      } catch (err) {
+        showAuthError(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function enterApp() {
+      const payload = parseJwt(state.token);
+      if (!payload || !payload.sub) {
+        logout(false);
+        return;
+      }
+      state.userId = payload.sub;
+      state.role = payload.role || state.role || "user";
+      try {
+        state.user = await api(`/users/${state.userId}`);
+        state.role = state.user.role;
+        saveState();
+      } catch {
+        // Error handler already logs out on 401
+        return;
+      }
+
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+
+      const name = state.user.display_name || state.user.email;
+      document.getElementById("userDisplayName").textContent = name;
+      document.getElementById("userEmailLabel").textContent = state.user.email;
+      document.getElementById("userAvatar").textContent = name.trim().charAt(0).toUpperCase();
+      document.getElementById("userRoleBadge").textContent = state.role;
+      document.getElementById("welcomeTitle").textContent = `Вітаємо, ${name}!`;
+      document.getElementById("dispatchBtn").classList.toggle("hidden", state.role !== "admin");
+      document.getElementById("sessionIdInput").value = state.sessionId;
+
+      await checkHealth();
+      renderWeekdayChips();
+      const nowStr = localDatetimeInputValue();
+      document.getElementById("careTime").value = nowStr;
+      document.getElementById("obsTime").value = nowStr;
+      updateIotSnippets();
+      go(state.view || "overview");
+    }
+
+    function logout(notify = true) {
+      state.token = "";
+      state.role = "";
+      state.userId = "";
+      state.user = null;
+      state.devices = [];
+      saveState();
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+      if (notify) toast("Ви вийшли із системи");
+    }
+
+    function openProfileModal() {
+      if (!state.user) return;
+      document.getElementById("profileDetails").innerHTML = `
+        <div class="row-between list-item"><span>Ім'я</span><strong>${esc(state.user.display_name)}</strong></div>
+        <div class="row-between list-item"><span>Email</span><span class="mono">${esc(state.user.email)}</span></div>
+        <div class="row-between list-item"><span>Роль</span><span class="badge badge-accent">${esc(state.user.role)}</span></div>
+        <div class="row-between list-item"><span>Згода на фото</span><span class="badge ${state.user.consent_photo ? 'badge-ok' : 'badge-neutral'}">${state.user.consent_photo ? 'Надано' : 'Ні'}</span></div>
+        <div class="row-between list-item"><span>User ID</span><span class="mono tiny">${esc(state.user.user_id)}</span></div>
+        <div class="row-between list-item"><span>Створено</span><span>${fmtDateTime(state.user.created_at)}</span></div>
+      `;
+      openModal("profileModal");
+    }
+
+    async function deleteOwnAccount() {
+      if (!confirm("Точно видалити ваш акаунт та всі пов'язані дані? Цю дію неможливо скасувати.")) return;
+      try {
+        await api(`/users/${state.userId}`, { method: "DELETE" });
+        closeModal("profileModal");
+        toast("Обліковий запис видалено", "ok");
+        logout(false);
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    /* NAVIGATION */
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+    }
+
+    function go(view) {
+      state.view = view;
+      document.getElementById("sidebar").classList.remove("open");
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + view).classList.add("active");
+      document.querySelectorAll(".nav-item[data-view]").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === view);
+      });
+      document.getElementById("pageTitle").textContent = VIEW_TITLES[view] || "Lada";
+      refreshCurrentView();
+    }
+
+    async function refreshCurrentView() {
+      if (!state.token) return;
+      if (state.view === "overview") await loadOverview();
+      else if (state.view === "devices") await loadDevices();
+      else if (state.view === "analytics") await loadAnalyticsView();
+      else if (state.view === "care") await loadCareView();
+      else if (state.view === "reminders") await loadReminders();
+      else if (state.view === "admin") await loadAdminAll();
+    }
+
+    /* OVERVIEW */
+    async function loadOverview() {
+      try {
+        const [devs, entries, obs, rems, ins] = await Promise.all([
+          api(`/devices?user_id=${state.userId}`),
+          api(`/care-entries?user_id=${state.userId}`),
+          api(`/observations?user_id=${state.userId}`),
+          api(`/reminders`),
+          api(`/analytics/insights`),
+        ]);
+        state.devices = devs;
+        if (!state.selectedDeviceId && devs.length) {
+          state.selectedDeviceId = devs[0].device_id;
+          saveState();
+        }
+        document.getElementById("overviewKpis").innerHTML = `
+          <div class="kpi"><div class="kpi-label">Мої пристрої</div><div class="kpi-val">${devs.length}</div><div class="kpi-sub">ESP32 / емулятор</div></div>
+          <div class="kpi"><div class="kpi-label">Записи догляду</div><div class="kpi-val">${entries.length}</div><div class="kpi-sub">у журналі</div></div>
+          <div class="kpi"><div class="kpi-label">Спостереження</div><div class="kpi-val">${obs.length}</div><div class="kpi-sub">оцінки шкіри 1–5</div></div>
+          <div class="kpi"><div class="kpi-label">Нагадування</div><div class="kpi-val">${rems.length}</div><div class="kpi-sub">правил розкладу</div></div>
+        `;
+        renderInsightsInto("overviewInsights", ins);
+        if (state.selectedDeviceId) {
+          const aggs = await api(`/aggregates?device_id=${state.selectedDeviceId}`);
+          document.getElementById("overviewChart").innerHTML = renderChartSvg(aggs);
+        } else {
+          document.getElementById("overviewChart").innerHTML = `<div class="empty">Ще немає пристроїв. Зареєструйте датчик у розділі «Пристрої та IoT».</div>`;
+        }
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    function renderInsightsInto(targetId, ins) {
+      const el = document.getElementById(targetId);
+      if (!ins) { el.innerHTML = `<div class="empty">Немає даних</div>`; return; }
+      const msgs = (ins.messages || []).map(m =>
+        `<div class="list-item">${esc(m)}</div>`
+      ).join("");
+      el.innerHTML = `
+        <div class="row">
+          <span class="badge badge-info">Днів: ${ins.days_analyzed ?? 0}</span>
+          <span class="badge badge-warn">Сухих: ${ins.dry_days ?? 0}</span>
+          <span class="badge badge-ok">Нормальних: ${ins.normal_days ?? 0}</span>
+        </div>
+        ${msgs}
+      `;
+    }
+
+    /* SVG CHART (zero CDN dependency!) */
+    function renderChartSvg(rows) {
+      if (!rows || !rows.length) {
+        return `<div class="empty">Немає добових агрегатів. Надішліть вимірювання та натисніть «Перерахувати агрегати».</div>`;
+      }
+      const W = 720, H = 250, padL = 46, padR = 46, padT = 22, padB = 42;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const temps = rows.map(r => Number(r.avg_temperature_c ?? 0));
+      const hums = rows.map(r => Number(r.avg_humidity_pct ?? 0));
+      const luxs = rows.map(r => Number(r.avg_illuminance_lux ?? 0));
+      const maxLux = Math.max(100, ...luxs);
+      const maxLeft = Math.max(100, ...hums, ...temps);
+      const minLeft = Math.min(0, ...temps);
+      const span = Math.max(1, maxLeft - minLeft);
+
+      const xAt = i => rows.length === 1 ? padL + plotW / 2 : padL + (i / (rows.length - 1)) * plotW;
+      const yLeft = v => padT + plotH - ((v - minLeft) / span) * plotH;
+      const yLux = v => padT + plotH - (v / maxLux) * plotH;
+
+      let grid = "";
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (g / 4) * plotH;
+        const val = Math.round(maxLeft - (g / 4) * span);
+        const luxVal = Math.round(maxLux - (g / 4) * maxLux);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e6dfd3" stroke-dasharray="3,3"/>`;
+        grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#6b7b74">${val}</text>`;
+        grid += `<text x="${W - padR + 8}" y="${y + 4}" text-anchor="start" font-size="10" fill="#3d6b8e">${luxVal}</text>`;
+      }
+
+      const barW = Math.min(28, Math.max(8, (plotW / Math.max(rows.length, 1)) * 0.34));
+      const bars = rows.map((r, i) => {
+        const h = Math.max(2, (Number(r.avg_illuminance_lux ?? 0) / maxLux) * plotH);
+        const x = xAt(i) - barW / 2;
+        const y = padT + plotH - h;
+        return `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="3" fill="#3d6b8e" opacity="0.22"><title>${esc(r.day)}: ${r.avg_illuminance_lux} lux</title></rect>`;
+      }).join("");
+
+      const pathFor = (arr, fn) => arr.map((v, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${fn(v).toFixed(1)}`).join(" ");
+      const humPath = rows.length > 1 ? `<path d="${pathFor(hums, yLeft)}" fill="none" stroke="#2c6e63" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>` : "";
+      const tempPath = rows.length > 1 ? `<path d="${pathFor(temps, yLeft)}" fill="none" stroke="#c2783e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>` : "";
+
+      const dots = rows.map((r, i) => `
+        <circle cx="${xAt(i)}" cy="${yLeft(hums[i])}" r="4.2" fill="#2c6e63" stroke="#fff" stroke-width="1.5">
+          <title>${esc(r.day)}: вологість ${r.avg_humidity_pct}%</title>
+        </circle>
+        <circle cx="${xAt(i)}" cy="${yLeft(temps[i])}" r="4.2" fill="#c2783e" stroke="#fff" stroke-width="1.5">
+          <title>${esc(r.day)}: температура ${r.avg_temperature_c}°C</title>
+        </circle>
+      `).join("");
+
+      const step = Math.ceil(rows.length / 8);
+      const xLabels = rows.map((r, i) => {
+        if (i % step !== 0 && i !== rows.length - 1) return "";
+        const label = String(r.day).slice(5);
+        return `<text x="${xAt(i)}" y="${H - 14}" text-anchor="middle" font-size="10.5" fill="#5d6e67">${esc(label)}</text>`;
+      }).join("");
+
+      return `<div class="chart-box">
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Графік добових агрегатів">
+          ${grid}
+          ${bars}
+          ${humPath}
+          ${tempPath}
+          ${dots}
+          ${xLabels}
+          <text x="${padL - 8}" y="12" text-anchor="end" font-size="9.5" fill="#6b7b74">°C / %</text>
+          <text x="${W - padR + 8}" y="12" text-anchor="start" font-size="9.5" fill="#3d6b8e">lux</text>
+        </svg>
+      </div>`;
+    }
+
+    /* DEVICES & IOT */
+    async function loadDevices() {
+      try {
+        const devs = await api(`/devices?user_id=${state.userId}`);
+        state.devices = devs;
+        if (!state.selectedDeviceId && devs.length) {
+          state.selectedDeviceId = devs[0].device_id;
+          saveState();
+        }
+        const el = document.getElementById("devicesList");
+        if (!devs.length) {
+          el.innerHTML = `<div class="empty">Поки немає зареєстрованих пристроїв. Додайте перший праворуч →</div>`;
+        } else {
+          el.innerHTML = devs.map(d => {
+            const sel = d.device_id === state.selectedDeviceId;
+            return `<div class="list-item clickable ${sel ? 'selected' : ''}" onclick="selectDevice('${esc(d.device_id)}')">
+              <div class="row-between">
+                <div>
+                  <strong>${esc(d.name)}</strong>
+                  <span class="badge badge-neutral mono" style="margin-left:0.35rem">${esc(d.hw_id)}</span>
+                </div>
+                <span class="badge ${d.kind === 'esp32' ? 'badge-info' : 'badge-accent'}">${esc(d.kind)}</span>
+              </div>
+              <div class="row-between mt-1 tiny muted">
+                <span class="mono">${esc(d.device_id)}</span>
+                <span>Остання активність: ${fmtDateTime(d.last_seen_at)}</span>
+              </div>
+            </div>`;
+          }).join("");
+        }
+        const active = devs.find(d => d.device_id === state.selectedDeviceId);
+        document.getElementById("selectedDeviceBadge").textContent = active ? active.name : "Пристрій не обрано";
+        updateIotSnippets();
+        if (state.sessionId) loadMeasurements(true);
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    function selectDevice(id) {
+      state.selectedDeviceId = id;
+      saveState();
+      loadDevices();
+    }
+
+    async function createDevice(e) {
+      e.preventDefault();
+      try {
+        const res = await api("/devices", {
+          method: "POST",
+          body: {
+            user_id: state.userId,
+            name: document.getElementById("devName").value.trim(),
+            hw_id: document.getElementById("devHwId").value.trim(),
+            kind: document.getElementById("devKind").value,
+          },
+        });
+        state.selectedDeviceId = res.device_id;
+        state.lastApiKey = res.api_key;
+        saveState();
+        document.getElementById("newApiKeyValue").textContent = res.api_key;
+        document.getElementById("newApiKeyBanner").classList.remove("hidden");
+        document.getElementById("sampleApiKey").value = res.api_key;
+        document.getElementById("devName").value = "";
+        document.getElementById("devHwId").value = "";
+        toast("Пристрій зареєстровано", "ok");
+        await loadDevices();
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    async function startSession() {
+      if (!state.selectedDeviceId) { toast("Спочатку оберіть пристрій", "err"); return; }
+      try {
+        const res = await api("/sessions", {
+          method: "POST",
+          body: { device_id: state.selectedDeviceId },
+        });
+        state.sessionId = res.session_id;
+        saveState();
+        document.getElementById("sessionIdInput").value = res.session_id;
+        updateIotSnippets();
+        toast("Нову сесію розпочато", "ok");
+        await loadMeasurements(true);
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    async function closeSession() {
+      const sid = document.getElementById("sessionIdInput").value.trim();
+      if (!sid) { toast("Вкажіть session_id", "err"); return; }
+      try {
+        await api(`/sessions/${sid}/close`, { method: "PATCH" });
+        toast("Сесію закрито", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    async function sendSampleMeasurement(e) {
+      e.preventDefault();
+      const sid = document.getElementById("sessionIdInput").value.trim();
+      const key = document.getElementById("sampleApiKey").value.trim();
+      if (!sid || !key) { toast("Вкажіть session_id та X-API-Key пристрою", "err"); return; }
+      try {
+        const res = await api("/measurements/batch", {
+          method: "POST",
+          auth: false,
+          headers: { "x-api-key": key },
+          body: {
+            session_id: sid,
+            items: [{
+              measured_at: new Date().toISOString(),
+              temperature_c: Number(document.getElementById("sampleTemp").value),
+              humidity_pct: Number(document.getElementById("sampleHum").value),
+              illuminance_lux: Number(document.getElementById("sampleLux").value),
+            }],
+          },
+        });
+        toast(`Збережено: ${res.saved}, дубл.: ${res.duplicates}, відхил.: ${res.rejected}`, "ok");
+        await loadMeasurements(true);
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    async function loadMeasurements(silent = false) {
+      const sid = document.getElementById("sessionIdInput").value.trim();
+      if (!sid) { if (!silent) toast("Вкажіть session_id", "err"); return; }
+      state.sessionId = sid;
+      saveState();
+      try {
+        const rows = await api(`/measurements?session_id=${sid}&limit=30`);
+        document.getElementById("measCountLabel").textContent = `Показано: ${rows.length}`;
+        const el = document.getElementById("measurementsTable");
+        if (!rows.length) {
+          el.innerHTML = `<div class="empty">У цій сесії ще немає вимірювань.</div>`;
+          return;
+        }
+        el.innerHTML = `<div class="table-wrap"><table>
+          <thead><tr><th>Час</th><th>Температура (°C)</th><th>Вологість (%)</th><th>Освітленість (lux)</th></tr></thead>
+          <tbody>${rows.map(r => `<tr>
+            <td class="num">${fmtDateTime(r.measured_at)}</td>
+            <td class="num">${esc(r.temperature_c)}</td>
+            <td class="num">${esc(r.humidity_pct)}</td>
+            <td class="num">${esc(r.illuminance_lux)}</td>
+          </tr>`).join("")}</tbody>
+        </table></div>`;
+      } catch (err) {
+        if (!silent) toast(err.message, "err");
+      }
+    }
+
+    function updateIotSnippets() {
+      const sid = document.getElementById("sessionIdInput").value.trim() || "<SESSION_ID>";
+      const key = document.getElementById("sampleApiKey").value.trim() || state.lastApiKey || "<API_KEY>";
+      document.getElementById("iotCmdBox").textContent =
+`# Docker Compose (Lab5/deploy)
+docker compose --profile iot run --rm iot python main.py set server_url http://api:8000
+docker compose --profile iot run --rm iot python main.py set session_id ${sid}
+docker compose --profile iot run --rm iot python main.py set api_key ${key}
+docker compose --profile iot up -d iot
+
+# Перегляд / режим eco
+docker compose --profile iot run --rm iot python main.py show
+docker compose --profile iot run --rm iot python main.py set power_mode eco`;
+    }
+
+    /* ANALYTICS */
+    async function loadAnalyticsView() {
+      try {
+        const [devs, ins] = await Promise.all([
+          api(`/devices?user_id=${state.userId}`),
+          api(`/analytics/insights`),
+        ]);
+        state.devices = devs;
+        const sel = document.getElementById("analyticsDeviceSelect");
+        if (!state.selectedDeviceId && devs.length) {
+          state.selectedDeviceId = devs[0].device_id;
+          saveState();
+        }
+        sel.innerHTML = devs.length
+          ? devs.map(d => `<option value="${esc(d.device_id)}" ${d.device_id === state.selectedDeviceId ? "selected" : ""}>${esc(d.name)} (${esc(d.hw_id)})</option>`).join("")
+          : `<option value="">Немає пристроїв</option>`;
+        renderInsightsInto("analyticsInsights", ins);
+        if (state.selectedDeviceId) await loadAggregates();
+        else {
+          document.getElementById("analyticsChart").innerHTML = `<div class="empty">Додайте пристрій у розділі «Пристрої та IoT».</div>`;
+          document.getElementById("aggregatesTable").innerHTML = `<div class="empty">Немає даних.</div>`;
+        }
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    function onSelectAnalyticsDevice(id) {
+      state.selectedDeviceId = id;
+      saveState();
+      loadAggregates();
+    }
+
+    async function loadAggregates() {
+      if (!state.selectedDeviceId) return;
+      const params = new URLSearchParams({ device_id: state.selectedDeviceId });
+      const f = document.getElementById("dateFrom").value;
+      const t = document.getElementById("dateTo").value;
+      if (f) params.set("date_from", f);
+      if (t) params.set("date_to", t);
+      try {
+        const rows = await api(`/aggregates?${params}`);
+        document.getElementById("analyticsChart").innerHTML = renderChartSvg(rows);
+        const el = document.getElementById("aggregatesTable");
+        if (!rows.length) {
+          el.innerHTML = `<div class="empty">Агрегати відсутні. Натисніть «Перерахувати агрегати».</div>`;
+          return;
+        }
+        el.innerHTML = `<div class="table-wrap"><table>
+          <thead><tr><th>Дата</th><th>Сер. °C</th><th>Мін °C</th><th>Макс °C</th><th>Сер. вологість %</th><th>Сер. lux</th><th>Замірів</th></tr></thead>
+          <tbody>${rows.map(r => `<tr>
+            <td class="mono">${esc(r.day)}</td>
+            <td class="num">${esc(r.avg_temperature_c)}</td>
+            <td class="num">${esc(r.min_temperature_c)}</td>
+            <td class="num">${esc(r.max_temperature_c)}</td>
+            <td class="num">${esc(r.avg_humidity_pct)}</td>
+            <td class="num">${esc(r.avg_illuminance_lux)}</td>
+            <td class="num">${esc(r.samples_count)}</td>
+          </tr>`).join("")}</tbody>
+        </table></div>`;
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    async function recalculateAggregates() {
+      if (!state.selectedDeviceId) { toast("Оберіть пристрій", "err"); return; }
+      try {
+        await api(`/aggregates/recalculate?device_id=${state.selectedDeviceId}`, { method: "POST" });
+        toast("Добові агрегати перераховано", "ok");
+        await loadAnalyticsView();
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    /* CARE JOURNAL */
+    async function loadCareView() {
+      try {
+        const [products, entries, obs] = await Promise.all([
+          api("/products"),
+          api(`/care-entries?user_id=${state.userId}`),
+          api(`/observations?user_id=${state.userId}`),
+        ]);
+        state.products = products;
+        renderProductChips();
+        const eEl = document.getElementById("careEntriesList");
+        eEl.innerHTML = entries.length ? entries.map(e => `
+          <div class="list-item">
+            <div class="row-between">
+              <strong class="small">${fmtDateTime(e.performed_at)}</strong>
+              <div class="row">${(e.products || []).map(p => `<span class="badge badge-accent">${esc(p)}</span>`).join("")}</div>
+            </div>
+            ${e.note ? `<div class="small muted mt-1">${esc(e.note)}</div>` : ""}
+          </div>
+        `).join("") : `<div class="empty">Записів догляду ще немає.</div>`;
+
+        const oEl = document.getElementById("observationsList");
+        oEl.innerHTML = obs.length ? obs.map(o => {
+          const cls = o.skin_rating >= 4 ? "badge-ok" : o.skin_rating === 3 ? "badge-warn" : "badge-danger";
+          return `<div class="list-item">
+            <div class="row-between">
+              <strong class="small">${fmtDateTime(o.observed_at)}</strong>
+              <span class="badge ${cls}">Оцінка: ${esc(o.skin_rating)} / 5</span>
+            </div>
+            ${o.note ? `<div class="small muted mt-1">${esc(o.note)}</div>` : ""}
+          </div>`;
+        }).join("") : `<div class="empty">Спостережень ще немає.</div>`;
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    function renderProductChips() {
+      const el = document.getElementById("productChips");
+      if (!state.products.length) {
+        el.innerHTML = `<span class="small muted">Каталог порожній</span>`;
+        return;
+      }
+      el.innerHTML = state.products.map(p => {
+        const sel = state.selectedProducts.has(p.product_id);
+        return `<button type="button" class="chip-toggle ${sel ? 'selected' : ''}" onclick="toggleProduct('${esc(p.product_id)}')">${esc(p.name)}</button>`;
+      }).join("");
+    }
+
+    function toggleProduct(id) {
+      if (state.selectedProducts.has(id)) state.selectedProducts.delete(id);
+      else state.selectedProducts.add(id);
+      renderProductChips();
+    }
+
+    function setRating(val) {
+      state.selectedRating = val;
+      document.querySelectorAll("#ratingButtons .rating-btn").forEach(b => {
+        b.classList.toggle("selected", Number(b.dataset.val) === val);
+      });
+    }
+
+    async function createCareEntry(e) {
+      e.preventDefault();
+      try {
+        await api("/care-entries", {
+          method: "POST",
+          body: {
+            user_id: state.userId,
+            performed_at: new Date(document.getElementById("careTime").value).toISOString(),
+            note: document.getElementById("careNote").value.trim() || null,
+            product_ids: Array.from(state.selectedProducts),
+          },
+        });
+        document.getElementById("careNote").value = "";
+        state.selectedProducts.clear();
+        toast("Запис догляду додано", "ok");
+        await loadCareView();
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    async function createObservation(e) {
+      e.preventDefault();
+      try {
+        await api("/observations", {
+          method: "POST",
+          body: {
+            user_id: state.userId,
+            observed_at: new Date(document.getElementById("obsTime").value).toISOString(),
+            skin_rating: state.selectedRating,
+            note: document.getElementById("obsNote").value.trim() || null,
+          },
+        });
+        document.getElementById("obsNote").value = "";
+        toast("Спостереження збережено", "ok");
+        await loadCareView();
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    /* REMINDERS */
+    function renderWeekdayChips() {
+      const el = document.getElementById("weekdayChips");
+      el.innerHTML = WEEKDAYS.map((name, idx) => {
+        const d = idx + 1;
+        return `<button type="button" class="chip-toggle ${state.selectedWeekdays.has(d) ? 'selected' : ''}" onclick="toggleWeekday(${d})">${name}</button>`;
+      }).join("");
+    }
+    function toggleWeekday(d) {
+      if (state.selectedWeekdays.has(d)) state.selectedWeekdays.delete(d);
+      else state.selectedWeekdays.add(d);
+      renderWeekdayChips();
+    }
+    function setWeekdays(arr) {
+      state.selectedWeekdays = new Set(arr);
+      renderWeekdayChips();
+    }
+
+    async function loadReminders() {
+      try {
+        const rows = await api("/reminders");
+        const el = document.getElementById("remindersList");
+        if (!rows.length) {
+          el.innerHTML = `<div class="empty">Нагадувань ще немає.</div>`;
+          return;
+        }
+        el.innerHTML = rows.map(r => `
+          <div class="list-item">
+            <div class="row-between">
+              <strong>${esc(r.title)}</strong>
+              <span class="badge ${r.is_active ? 'badge-ok' : 'badge-neutral'}">${esc(String(r.remind_time).slice(0,5))}</span>
+            </div>
+            <div class="row mt-1">${(r.weekdays || []).map(d => `<span class="badge badge-info">${WEEKDAYS[d - 1] || d}</span>`).join("")}</div>
+          </div>
+        `).join("");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    async function createReminder(e) {
+      e.preventDefault();
+      if (!state.selectedWeekdays.size) { toast("Оберіть хоча б один день тижня", "err"); return; }
+      try {
+        await api("/reminders", {
+          method: "POST",
+          body: {
+            title: document.getElementById("remTitle").value.trim(),
+            remind_time: document.getElementById("remTime").value + ":00",
+            weekdays: Array.from(state.selectedWeekdays).sort(),
+          },
+        });
+        document.getElementById("remTitle").value = "";
+        toast("Нагадування створено", "ok");
+        await loadReminders();
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    async function dispatchReminders() {
+      try {
+        const res = await api("/reminders/dispatch", { method: "POST" });
+        const box = document.getElementById("dispatchResult");
+        box.classList.remove("hidden");
+        box.textContent = res.sent
+          ? `Надіслано нагадувань: ${res.sent} (${res.reminders.join(", ")})`
+          : "Немає нагадувань, що потрапляють у поточне часове вікно.";
+        toast(`Розсилку виконано (sent=${res.sent})`, "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    /* ADMIN */
+    function switchAdminTab(tab) {
+      state.adminTab = tab;
+      document.getElementById("adminTabUsers").classList.toggle("active", tab === "users");
+      document.getElementById("adminTabSettings").classList.toggle("active", tab === "settings");
+      document.getElementById("adminTabLogs").classList.toggle("active", tab === "logs");
+      document.getElementById("adminPanelUsers").classList.toggle("hidden", tab !== "users");
+      document.getElementById("adminPanelSettings").classList.toggle("hidden", tab !== "settings");
+      document.getElementById("adminPanelLogs").classList.toggle("hidden", tab !== "logs");
+    }
+
+    async function loadAdminAll() {
+      const isAdmin = state.role === "admin";
+      document.getElementById("adminForbidden").classList.toggle("hidden", isAdmin);
+      document.getElementById("adminContent").classList.toggle("hidden", !isAdmin);
+      if (!isAdmin) return;
+      try {
+        const [stats, users, settings] = await Promise.all([
+          api("/admin/stats"),
+          api("/admin/users"),
+          api("/admin/settings"),
+        ]);
+        document.getElementById("adminStatsGrid").innerHTML = `
+          <div class="kpi"><div class="kpi-label">Користувачі (активні)</div><div class="kpi-val">${stats.users} <span class="small muted">/ ${stats.active_users}</span></div><div class="kpi-sub">облікових записів</div></div>
+          <div class="kpi"><div class="kpi-label">Пристрої / Активні сесії</div><div class="kpi-val">${stats.devices} <span class="small muted">/ ${stats.active_sessions}</span></div><div class="kpi-sub">ост. активність: ${fmtDateTime(stats.last_device_activity)}</div></div>
+          <div class="kpi"><div class="kpi-label">Вимірювання / Події (24г)</div><div class="kpi-val">${stats.measurements} <span class="small muted">/ ${stats.events_24h}</span></div><div class="kpi-sub">у базі даних</div></div>
+        `;
+        renderAdminUsers(users);
+        renderAdminSettings(settings);
+        await loadAdminLogs();
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    function renderAdminUsers(users) {
+      document.getElementById("adminUsersTable").innerHTML = `<div class="table-wrap"><table>
+        <thead><tr><th>Користувач</th><th>Роль</th><th>Статус</th><th>Пристроїв</th><th>Дії</th></tr></thead>
+        <tbody>${users.map(u => {
+          const isMe = u.user_id === state.userId;
+          const nextRole = u.role === "admin" ? "user" : "admin";
+          return `<tr>
+            <td><div><strong>${esc(u.display_name)}</strong> ${isMe ? '<span class="badge badge-info">ви</span>' : ''}</div><div class="tiny muted mono">${esc(u.email)}</div></td>
+            <td><span class="badge ${u.role === 'admin' ? 'badge-accent' : 'badge-neutral'}">${esc(u.role)}</span></td>
+            <td><span class="badge ${u.is_active ? 'badge-ok' : 'badge-danger'}">${u.is_active ? 'Активний' : 'Заблоковано'}</span></td>
+            <td class="num">${esc(u.devices)}</td>
+            <td><div class="row">
+              <button class="btn-secondary btn-sm" ${isMe ? 'disabled' : ''} onclick="adminSetRole('${esc(u.user_id)}','${nextRole}')">→ ${nextRole}</button>
+              <button class="btn-warn btn-sm" ${isMe ? 'disabled' : ''} onclick="adminSetActive('${esc(u.user_id)}',${!u.is_active})">${u.is_active ? 'Блок' : 'Розблок'}</button>
+              <button class="btn-danger btn-sm" ${isMe ? 'disabled' : ''} onclick="adminDeleteUser('${esc(u.user_id)}','${esc(u.email)}')">Видалити</button>
+            </div></td>
+          </tr>`;
+        }).join("")}</tbody>
+      </table></div>`;
+    }
+
+    async function adminSetRole(id, role) {
+      try {
+        await api(`/admin/users/${id}/role`, { method: "PATCH", body: { role } });
+        toast(`Роль змінено на ${role}`, "ok");
+        await loadAdminAll();
+      } catch (err) { toast(err.message, "err"); }
+    }
+
+    async function adminSetActive(id, is_active) {
+      try {
+        await api(`/admin/users/${id}/active`, { method: "PATCH", body: { is_active } });
+        toast(is_active ? "Користувача розблоковано" : "Користувача заблоковано", "ok");
+        await loadAdminAll();
+      } catch (err) { toast(err.message, "err"); }
+    }
+
+    async function adminDeleteUser(id, email) {
+      if (!confirm(`Видалити користувача ${email}?`)) return;
+      try {
+        await api(`/admin/users/${id}`, { method: "DELETE" });
+        toast("Користувача видалено", "ok");
+        await loadAdminAll();
+      } catch (err) { toast(err.message, "err"); }
+    }
+
+    function renderAdminSettings(settings) {
+      document.getElementById("adminSettingsTable").innerHTML = `<div class="table-wrap"><table>
+        <thead><tr><th>Параметр</th><th>Опис</th><th>Значення</th><th>Оновлено</th><th></th></tr></thead>
+        <tbody>${settings.map(s => `<tr>
+          <td class="mono"><strong>${esc(s.key)}</strong></td>
+          <td class="small muted">${esc(s.description || "")}</td>
+          <td><input id="set_${esc(s.key)}" type="text" value="${esc(s.value)}" style="width:110px;"></td>
+          <td class="tiny muted">${fmtDateTime(s.updated_at)}</td>
+          <td><button class="btn-primary btn-sm" onclick="adminSaveSetting('${esc(s.key)}')">Зберегти</button></td>
+        </tr>`).join("")}</tbody>
+      </table></div>`;
+    }
+
+    async function adminSaveSetting(key) {
+      const val = document.getElementById("set_" + key).value.trim();
+      try {
+        await api(`/admin/settings/${key}`, { method: "PUT", body: { value: val } });
+        toast(`Параметр ${key} оновлено`, "ok");
+        await loadAdminAll();
+      } catch (err) { toast(err.message, "err"); }
+    }
+
+    async function loadAdminLogs() {
+      const action = document.getElementById("logActionFilter").value.trim();
+      const limit = document.getElementById("logLimit").value;
+      const params = new URLSearchParams({ limit });
+      if (action) params.set("action", action);
+      try {
+        const logs = await api(`/admin/logs?${params}`);
+        const el = document.getElementById("adminLogsTable");
+        if (!logs.length) { el.innerHTML = `<div class="empty">Подій не знайдено.</div>`; return; }
+        el.innerHTML = `<div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Час</th><th>Користувач</th><th>Подія</th><th>Деталі</th></tr></thead>
+          <tbody>${logs.map(l => `<tr>
+            <td class="num tiny muted">${esc(l.log_id)}</td>
+            <td class="tiny num">${fmtDateTime(l.created_at)}</td>
+            <td class="tiny mono">${esc(l.email || "system")}</td>
+            <td><span class="badge badge-neutral mono">${esc(l.action)}</span></td>
+            <td class="tiny mono">${esc(l.details || "")}</td>
+          </tr>`).join("")}</tbody>
+        </table></div>`;
+      } catch (err) { toast(err.message, "err"); }
+    }
+
+    /* INIT */
+    updateApiLinks();
+    if (state.token) {
+      enterApp();
+    } else {
+      checkHealth();
+    }
+  </script>
+</body>
+</html>
